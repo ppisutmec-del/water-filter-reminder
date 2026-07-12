@@ -2,295 +2,825 @@
 <html lang="th">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
-<title>ไส้กรองน้ำ</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>ระบบแจ้งเตือนเปลี่ยนไส้กรองน้ำ</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Sarabun:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg: #F7F6F2;
-    --bg-card: #FFFFFF;
-    --text: #1A1A18;
-    --text-muted: #888780;
-    --text-hint: #B4B2A9;
-    --border: rgba(0,0,0,0.08);
-    --border-strong: rgba(0,0,0,0.15);
-    --accent: #1D9E75;
-    --accent-light: #E1F5EE;
-    --accent-dark: #085041;
-    --warn: #BA7517;
-    --warn-light: #FAEEDA;
-    --danger: #A32D2D;
-    --danger-light: #FCEBEB;
-    --ok: #3B6D11;
-    --ok-light: #EAF3DE;
-    --radius: 14px;
-    --radius-sm: 8px;
+    --primary-start: #06b6d4;
+    --primary-end: #3b82f6;
+    --primary: #2563eb;
+    --bg: #f8fafc;
+    --bg-card: #ffffff;
+    --text: #0f172a;
+    --text-muted: #64748b;
+    --text-hint: #94a3b8;
+    --border: #f1f5f9;
+    --border-strong: #e2e8f0;
+    --danger: #ef4444;
+    --danger-light: #fef2f2;
+    --warn: #f59e0b;
+    --warn-light: #fffbeb;
+    --ok: #10b981;
+    --ok-light: #ecfdf5;
+    --radius-lg: 20px;
+    --radius: 16px;
+    --radius-sm: 12px;
+    --shadow-sm: 0 1px 3px rgba(0,0,0,0.02), 0 1px 2px rgba(0,0,0,0.04);
+    --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.05), 0 2px 4px -1px rgba(0,0,0,0.03);
+    --shadow-lg: 0 10px 25px -5px rgba(0,0,0,0.08), 0 8px 10px -6px rgba(0,0,0,0.05);
+    --transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
   }
-  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  * { 
+    margin: 0; 
+    padding: 0; 
+    box-sizing: border-box; 
+    -webkit-tap-highlight-color: transparent; 
+  }
+
   body {
-    font-family: 'Sarabun', sans-serif;
+    font-family: 'Plus Jakarta Sans', 'Sarabun', sans-serif;
     background: var(--bg);
     color: var(--text);
     min-height: 100vh;
     font-size: 15px;
     line-height: 1.5;
+    display: flex;
+    justify-content: center;
+  }
+
+  /* Decorative Background Glows */
+  .bg-glow {
+    position: fixed;
+    width: 300px;
+    height: 300px;
+    border-radius: 50%;
+    filter: blur(120px);
+    opacity: 0.12;
+    z-index: -1;
+    pointer-events: none;
+  }
+  .bg-glow-1 {
+    top: -100px;
+    left: -100px;
+    background: var(--primary-start);
+  }
+  .bg-glow-2 {
+    bottom: 100px;
+    right: -100px;
+    background: var(--primary-end);
+  }
+
+  /* Main Container to center app on desktop */
+  .app-container {
+    width: 100%;
+    max-width: 500px;
+    background: var(--bg-card);
+    min-height: 100vh;
+    box-shadow: 0 0 40px rgba(15, 23, 42, 0.05);
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    border-left: 1px solid rgba(15, 23, 42, 0.03);
+    border-right: 1px solid rgba(15, 23, 42, 0.03);
   }
 
   /* Top Nav */
   .topbar {
-    position: sticky; top: 0; z-index: 50;
-    background: var(--bg);
-    padding: 16px 20px 12px;
-    border-bottom: 0.5px solid var(--border);
+    position: sticky; 
+    top: 0; 
+    z-index: 50;
+    background: rgba(255, 255, 255, 0.85);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    padding: 20px 20px 14px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
   }
-  .topbar h1 {
-    font-size: 18px; font-weight: 600; letter-spacing: -0.3px;
+  .topbar-title-section h1 {
+    font-size: 19px; 
+    font-weight: 700; 
+    letter-spacing: -0.3px;
+    background: linear-gradient(135deg, var(--primary-start), var(--primary-end));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
   }
-  .topbar .sub { font-size: 12px; color: var(--text-muted); margin-top: 1px; }
+  .topbar-title-section .sub { 
+    font-size: 11px; 
+    color: var(--text-muted); 
+    margin-top: 3px; 
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .sync-badge-active {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--ok);
+    display: inline-block;
+    box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.2);
+  }
 
-  /* Tab Bar */
+  /* Segmented Tab Bar */
   .tabs {
-    display: flex; gap: 4px;
-    padding: 12px 20px 0;
-    background: var(--bg);
-    position: sticky; top: 60px; z-index: 40;
+    display: flex; 
+    gap: 4px;
+    padding: 4px;
+    margin: 16px 20px 8px;
+    background: #f1f5f9;
+    border-radius: 14px;
+    position: sticky; 
+    top: 72px; 
+    z-index: 40;
   }
   .tab-btn {
-    flex: 1; padding: 8px 0;
-    background: none; border: 0.5px solid transparent;
-    border-radius: var(--radius-sm);
-    font-family: 'Sarabun', sans-serif;
-    font-size: 13px; font-weight: 500;
+    flex: 1; 
+    padding: 10px 0;
+    background: none; 
+    border: none;
+    border-radius: 10px;
+    font-family: inherit;
+    font-size: 13px; 
+    font-weight: 600;
     color: var(--text-muted);
-    cursor: pointer; transition: all 0.15s;
+    cursor: pointer; 
+    transition: var(--transition);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
   }
   .tab-btn.active {
     background: var(--bg-card);
-    border-color: var(--border-strong);
-    color: var(--text);
+    color: var(--primary);
+    box-shadow: var(--shadow-sm);
   }
 
   /* Pages */
-  .page { display: none; padding: 16px 20px 100px; }
-  .page.active { display: block; }
+  .page { 
+    display: none; 
+    padding: 16px 20px 100px; 
+    animation: fadeIn 0.3s ease-out;
+  }
+  .page.active { 
+    display: block; 
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
 
   /* === PAGE 1: ALERTS === */
   .summary-strip {
-    display: grid; grid-template-columns: 1fr 1fr 1fr;
-    gap: 8px; margin-bottom: 20px;
+    display: grid; 
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 10px; 
+    margin-bottom: 24px;
   }
   .sum-card {
     background: var(--bg-card);
-    border: 0.5px solid var(--border);
-    border-radius: var(--radius-sm);
-    padding: 10px 8px; text-align: center;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 10px; 
+    text-align: center;
+    box-shadow: var(--shadow-sm);
+    transition: var(--transition);
+    position: relative;
+    overflow: hidden;
   }
-  .sum-card .val { font-size: 22px; font-weight: 500; font-family: 'DM Mono', monospace; }
-  .sum-card .lbl { font-size: 11px; color: var(--text-muted); margin-top: 1px; }
+  .sum-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0; height: 3px;
+  }
+  .sum-card.card-urgent::before { background: var(--danger); }
+  .sum-card.card-warn::before { background: var(--warn); }
+  .sum-card.card-ok::before { background: var(--ok); }
+
+  .sum-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+  }
+  .sum-card .val { 
+    font-size: 26px; 
+    font-weight: 700; 
+    font-family: 'Plus Jakarta Sans', 'DM Mono', monospace; 
+    line-height: 1.2;
+  }
+  .sum-card .lbl { 
+    font-size: 11px; 
+    color: var(--text-muted); 
+    margin-top: 4px; 
+    font-weight: 500;
+  }
   .val.danger { color: var(--danger); }
   .val.warn { color: var(--warn); }
   .val.ok { color: var(--ok); }
 
   .section-label {
-    font-size: 11px; font-weight: 500; letter-spacing: 0.8px;
-    color: var(--text-hint); text-transform: uppercase;
-    margin: 20px 0 10px;
+    font-size: 11px; 
+    font-weight: 700; 
+    letter-spacing: 1px;
+    color: var(--text-hint); 
+    text-transform: uppercase;
+    margin: 24px 0 12px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
   }
 
   .alert-card {
     background: var(--bg-card);
-    border: 0.5px solid var(--border);
+    border: 1px solid var(--border);
     border-radius: var(--radius);
-    padding: 14px 16px;
-    margin-bottom: 10px;
-    display: flex; align-items: center; gap: 12px;
+    padding: 16px;
+    margin-bottom: 14px;
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    transition: var(--transition);
   }
-  .alert-card.urgent { border-color: rgba(163,45,45,0.3); background: #FFFBFB; }
-  .alert-card.warning { border-color: rgba(186,117,23,0.3); background: #FFFDF7; }
-  .alert-card.good { border-color: rgba(59,109,17,0.2); background: #FAFDF6; }
-
-  .status-dot {
-    width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0;
+  .alert-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
   }
-  .dot-danger { background: var(--danger); box-shadow: 0 0 0 3px rgba(163,45,45,0.15); }
-  .dot-warn { background: var(--warn); box-shadow: 0 0 0 3px rgba(186,117,23,0.15); }
-  .dot-ok { background: var(--ok); box-shadow: 0 0 0 3px rgba(59,109,17,0.15); }
+  .alert-card.urgent {
+    border-left: 4px solid var(--danger);
+    background: linear-gradient(to right, #fffdfd, #ffffff);
+  }
+  .alert-card.warning {
+    border-left: 4px solid var(--warn);
+    background: linear-gradient(to right, #fffdf8, #ffffff);
+  }
+  .alert-card.good {
+    border-left: 4px solid var(--ok);
+    background: linear-gradient(to right, #fbfdf9, #ffffff);
+  }
 
-  .alert-info { flex: 1; min-width: 0; }
-  .alert-name { font-weight: 500; font-size: 14px; }
-  .alert-code { font-size: 11px; color: var(--text-muted); font-family: 'DM Mono', monospace; }
-  .alert-date { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+  .alert-card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .alert-badge-group {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    min-width: 0;
+  }
+  .status-indicator-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    margin-top: 6px;
+    flex-shrink: 0;
+    position: relative;
+  }
+  .status-indicator-dot::after {
+    content: '';
+    position: absolute;
+    top: -3px; left: -3px; right: -3px; bottom: -3px;
+    border-radius: 50%;
+    opacity: 0.4;
+  }
+  .dot-danger {
+    background: var(--danger);
+  }
+  .dot-danger::after {
+    background: var(--danger);
+    animation: pulse-ring 1.8s infinite;
+  }
+  .dot-warn {
+    background: var(--warn);
+  }
+  .dot-warn::after {
+    background: var(--warn);
+    animation: pulse-ring 2.2s infinite;
+  }
+  .dot-ok {
+    background: var(--ok);
+  }
+
+  @keyframes pulse-ring {
+    0% { transform: scale(1); opacity: 0.4; }
+    100% { transform: scale(2.2); opacity: 0; }
+  }
+
+  .alert-title-info {
+    min-width: 0;
+  }
+  .alert-name {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text);
+  }
+  .alert-code {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  .alert-progress-section {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    background: rgba(15, 23, 42, 0.01);
+    padding: 8px 10px;
+    border-radius: var(--radius-sm);
+  }
+  .progress-bar-container {
+    height: 6px;
+    background: var(--border-strong);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    border-radius: 10px;
+    transition: width 0.8s ease-out;
+  }
+  .progress-bar-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+
+  .alert-card-bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 8px;
+    border-top: 1px dashed var(--border-strong);
+  }
+  .alert-date-desc {
+    font-size: 11px;
+    color: var(--text-muted);
+  }
 
   .badge {
-    font-size: 11px; font-weight: 500; padding: 3px 8px;
-    border-radius: 20px; white-space: nowrap; flex-shrink: 0;
+    font-size: 11px; 
+    font-weight: 600; 
+    padding: 4px 10px;
+    border-radius: 20px; 
+    white-space: nowrap; 
+    flex-shrink: 0;
   }
   .badge-danger { background: var(--danger-light); color: var(--danger); }
   .badge-warn { background: var(--warn-light); color: var(--warn); }
   .badge-ok { background: var(--ok-light); color: var(--ok); }
 
+  .quick-action-btn {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    background: var(--bg-card);
+    border: 1px solid var(--primary);
+    border-radius: 20px;
+    color: var(--primary);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition);
+    font-family: inherit;
+  }
+  .quick-action-btn:hover {
+    background: var(--primary);
+    color: #ffffff;
+    box-shadow: 0 4px 10px rgba(37, 99, 235, 0.2);
+  }
+  .quick-action-btn:active {
+    transform: scale(0.95);
+  }
+  .quick-status-success {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ok);
+    padding: 6px 0;
+  }
+
   /* === PAGE 2: HISTORY === */
   .filter-row {
-    display: flex; gap: 8px;
-    overflow-x: auto; padding-bottom: 4px;
-    margin-bottom: 16px; -webkit-overflow-scrolling: touch;
+    display: flex; 
+    gap: 8px;
+    overflow-x: auto; 
+    padding: 4px 20px 16px;
+    margin: 0 -20px 16px; 
+    -webkit-overflow-scrolling: touch;
     scrollbar-width: none;
   }
   .filter-row::-webkit-scrollbar { display: none; }
+  
   .chip {
-    padding: 5px 12px; border-radius: 20px;
-    border: 0.5px solid var(--border-strong);
-    background: var(--bg-card); color: var(--text-muted);
-    font-size: 12px; font-weight: 500; white-space: nowrap;
-    cursor: pointer; font-family: 'Sarabun', sans-serif;
+    padding: 6px 16px; 
+    border-radius: 20px;
+    border: 1px solid var(--border-strong);
+    background: var(--bg-card); 
+    color: var(--text-muted);
+    font-size: 13px; 
+    font-weight: 600; 
+    white-space: nowrap;
+    cursor: pointer; 
+    transition: var(--transition);
+    font-family: inherit;
+    box-shadow: var(--shadow-sm);
   }
-  .chip.active { background: var(--text); color: var(--bg); border-color: var(--text); }
+  .chip:hover {
+    border-color: var(--text-hint);
+    color: var(--text);
+  }
+  .chip.active { 
+    background: linear-gradient(135deg, var(--primary-start), var(--primary-end)); 
+    color: #ffffff; 
+    border-color: transparent; 
+    box-shadow: 0 4px 12px rgba(14, 165, 233, 0.25);
+  }
 
   .history-card {
     background: var(--bg-card);
-    border: 0.5px solid var(--border);
+    border: 1px solid var(--border);
     border-radius: var(--radius);
-    overflow: hidden; margin-bottom: 12px;
+    overflow: hidden; 
+    margin-bottom: 14px;
+    box-shadow: var(--shadow-sm);
+    transition: var(--transition);
   }
+  .history-card:hover {
+    box-shadow: var(--shadow-md);
+  }
+  .history-card.current-month-card {
+    border: 1.5px solid var(--primary-start);
+    box-shadow: 0 8px 20px rgba(6, 182, 212, 0.12);
+    background: linear-gradient(to bottom, #ffffff, #f0fdfa);
+  }
+  
   .hcard-header {
-    padding: 12px 16px;
-    border-bottom: 0.5px solid var(--border);
-    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border);
+    display: flex; 
+    align-items: center; 
+    justify-content: space-between;
+    background: rgba(15, 23, 42, 0.01);
   }
-  .hcard-month { font-weight: 500; font-size: 13px; }
+  .hcard-month { 
+    font-weight: 600; 
+    font-size: 14px; 
+    color: var(--text);
+  }
+  .history-card.current-month-card .hcard-month {
+    color: var(--primary-end);
+  }
+  .badge-this-month {
+    background: var(--primary-start);
+    color: #ffffff;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 10px;
+    margin-left: 6px;
+  }
+  .hcard-counter {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-muted);
+    background: var(--border-strong);
+    padding: 2px 8px;
+    border-radius: 12px;
+  }
+  .history-card.current-month-card .hcard-counter {
+    background: var(--primary-start);
+    color: #ffffff;
+  }
+
   .hcard-body { padding: 0; }
 
   .filter-row-item {
-    display: flex; align-items: center;
-    padding: 11px 16px;
-    border-bottom: 0.5px solid var(--border);
-    gap: 12px;
+    display: flex; 
+    align-items: center;
+    padding: 12px 18px;
+    border-bottom: 1px solid var(--border);
+    gap: 14px;
+    transition: var(--transition);
   }
   .filter-row-item:last-child { border-bottom: none; }
+  .filter-row-item:hover {
+    background: rgba(15, 23, 42, 0.01);
+  }
 
   .custom-check {
-    width: 20px; height: 20px; border-radius: 6px;
-    border: 1.5px solid var(--border-strong);
-    display: flex; align-items: center; justify-content: center;
-    cursor: pointer; transition: all 0.15s; flex-shrink: 0;
+    width: 22px; 
+    height: 22px; 
+    border-radius: 8px;
+    border: 2px solid var(--border-strong);
+    display: flex; 
+    align-items: center; 
+    justify-content: center;
+    cursor: pointer; 
+    transition: var(--transition); 
+    flex-shrink: 0;
     background: var(--bg-card);
   }
+  .custom-check:hover {
+    border-color: var(--primary-start);
+  }
   .custom-check.checked {
-    background: var(--accent);
-    border-color: var(--accent);
+    background: linear-gradient(135deg, var(--primary-start), var(--primary-end));
+    border-color: transparent;
+    transform: scale(1.05);
+    box-shadow: 0 3px 8px rgba(14, 165, 233, 0.3);
   }
   .custom-check .tick {
-    width: 10px; height: 8px; opacity: 0;
-    transition: opacity 0.1s;
+    width: 11px; 
+    height: 9px; 
+    opacity: 0;
+    transform: scale(0.6);
+    transition: var(--transition);
   }
-  .custom-check.checked .tick { opacity: 1; }
+  .custom-check.checked .tick { 
+    opacity: 1; 
+    transform: scale(1);
+  }
 
-  .fri-info { flex: 1; }
-  .fri-name { font-size: 13px; font-weight: 500; }
-  .fri-code { font-size: 11px; color: var(--text-muted); font-family: 'DM Mono', monospace; }
-  .fri-date { font-size: 11px; color: var(--text-hint); margin-top: 1px; }
+  .fri-info { flex: 1; min-width: 0; }
+  .fri-name { 
+    font-size: 14px; 
+    font-weight: 500; 
+    color: var(--text);
+    transition: var(--transition);
+  }
+  .fri-code { 
+    font-size: 11px; 
+    color: var(--text-muted); 
+    font-family: 'DM Mono', monospace; 
+    margin-top: 1px;
+  }
+  .fri-date { 
+    font-size: 11px; 
+    color: var(--text-hint); 
+    margin-top: 2px; 
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
 
   /* Sync bar */
   .sync-bar {
-    position: fixed; bottom: 0; left: 0; right: 0;
-    background: var(--bg-card);
-    border-top: 0.5px solid var(--border);
+    position: fixed; 
+    bottom: 16px; 
+    left: 50%; 
+    transform: translateX(-50%);
+    width: calc(100% - 32px);
+    max-width: 468px;
+    background: rgba(255, 255, 255, 0.85);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(226, 232, 240, 0.8);
+    border-radius: var(--radius);
     padding: 12px 20px;
-    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    display: flex; 
+    align-items: center; 
+    justify-content: space-between; 
+    gap: 12px;
+    box-shadow: var(--shadow-lg);
+    z-index: 100;
+    transition: var(--transition);
   }
-  .sync-status { font-size: 12px; color: var(--text-muted); }
-  .sync-status span { font-weight: 500; }
+  .sync-status { 
+    font-size: 13px; 
+    color: var(--text-muted); 
+    font-weight: 500;
+  }
+  .sync-status span { 
+    font-weight: 700; 
+    color: var(--primary-end);
+  }
+  
   .sync-btn {
-    padding: 8px 18px;
-    background: var(--text); color: var(--bg);
-    border: none; border-radius: var(--radius-sm);
-    font-family: 'Sarabun', sans-serif;
-    font-size: 13px; font-weight: 500;
-    cursor: pointer; transition: opacity 0.15s;
+    padding: 10px 24px;
+    background: linear-gradient(135deg, var(--primary-start), var(--primary-end)); 
+    color: #ffffff;
+    border: none; 
+    border-radius: var(--radius-sm);
+    font-family: inherit;
+    font-size: 13px; 
+    font-weight: 600;
+    cursor: pointer; 
+    transition: var(--transition);
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2);
+    display: flex;
+    align-items: center;
+    gap: 6px;
   }
-  .sync-btn:active { opacity: 0.7; }
-  .sync-btn:disabled { opacity: 0.4; cursor: default; }
+  .sync-btn:hover:not(:disabled) { 
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px rgba(37, 99, 235, 0.3);
+  }
+  .sync-btn:active:not(:disabled) { 
+    transform: translateY(1px);
+  }
+  .sync-btn:disabled { 
+    background: var(--border-strong); 
+    color: var(--text-hint); 
+    box-shadow: none;
+    cursor: not-allowed; 
+  }
+  
+  @keyframes pulse-btn {
+    0% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.4); }
+    70% { box-shadow: 0 0 0 8px rgba(37, 99, 235, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0); }
+  }
+  .sync-btn.has-changes {
+    animation: pulse-btn 2s infinite;
+  }
 
+  /* Toast Notification */
   .toast {
-    position: fixed; top: 20px; left: 50%; transform: translateX(-50%);
-    background: var(--text); color: var(--bg);
-    padding: 10px 20px; border-radius: var(--radius-sm);
-    font-size: 13px; z-index: 999; opacity: 0;
-    transition: opacity 0.2s; pointer-events: none; white-space: nowrap;
+    position: fixed; 
+    top: 24px; 
+    left: 50%; 
+    transform: translate(-50%, -20px);
+    background: rgba(15, 23, 42, 0.9); 
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    color: #ffffff;
+    padding: 12px 24px; 
+    border-radius: 30px;
+    font-size: 13px; 
+    font-weight: 500;
+    z-index: 1000; 
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    box-shadow: var(--shadow-lg);
+    display: flex;
+    align-items: center;
+    gap: 8px;
   }
-  .toast.show { opacity: 1; }
+  .toast.show { 
+    opacity: 1; 
+    visibility: visible;
+    transform: translate(-50%, 0);
+  }
 
   .empty-state {
-    text-align: center; padding: 48px 20px;
-    color: var(--text-hint); font-size: 13px;
+    text-align: center; 
+    padding: 48px 20px;
+    color: var(--text-hint); 
+    font-size: 13px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
   }
 
   .loading-row {
-    text-align: center; padding: 32px;
-    color: var(--text-hint); font-size: 13px;
+    text-align: center; 
+    padding: 48px 20px;
+    color: var(--text-muted); 
+    font-size: 13px;
+  }
+  
+  .spinner {
+    width: 28px;
+    height: 28px;
+    border: 3px solid rgba(6, 182, 212, 0.15);
+    border-radius: 50%;
+    border-top-color: var(--primary-start);
+    animation: spin-anim 0.8s linear infinite;
+    margin: 0 auto;
+  }
+  @keyframes spin-anim {
+    to { transform: rotate(360deg); }
   }
 </style>
 </head>
 <body>
 
-<div class="topbar">
-  <h1>💧 ไส้กรองน้ำ</h1>
-  <div class="sub" id="lastSync">กำลังโหลดข้อมูล...</div>
-</div>
+<!-- Hidden SVG definitions for gradient support -->
+<svg style="width:0;height:0;position:absolute;" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="waterGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#06b6d4" />
+      <stop offset="100%" stop-color="#3b82f6" />
+    </linearGradient>
+  </defs>
+</svg>
 
-<div class="tabs">
-  <button class="tab-btn active" onclick="showPage('alerts', this)">แจ้งเตือน</button>
-  <button class="tab-btn" onclick="showPage('history', this)">รอบการเปลี่ยน</button>
-</div>
+<div class="bg-glow bg-glow-1"></div>
+<div class="bg-glow bg-glow-2"></div>
 
-<!-- PAGE 1: ALERTS -->
-<div id="page-alerts" class="page active">
-  <div class="summary-strip">
-    <div class="sum-card">
-      <div class="val danger" id="cnt-urgent">–</div>
-      <div class="lbl">เกินกำหนด</div>
+<div class="app-container">
+  <div class="topbar">
+    <div class="topbar-title-section">
+      <h1>
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="stroke: url(#waterGrad); fill: url(#waterGrad); vertical-align: middle;">
+          <path d="M12 22a7 7 0 0 0 7-7c0-4.3-7-11-7-11S5 10.7 5 15a7 7 0 0 0 7 7z"/>
+        </svg>
+        ไส้กรองน้ำ
+      </h1>
+      <div class="sub" id="lastSync">
+        <span class="sync-badge-active"></span>
+        กำลังโหลดข้อมูล...
+      </div>
     </div>
-    <div class="sum-card">
-      <div class="val warn" id="cnt-warn">–</div>
-      <div class="lbl">ใกล้ถึง</div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="showPage('alerts', this)">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+        <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+      </svg>
+      แจ้งเตือน
+    </button>
+    <button class="tab-btn" onclick="showPage('history', this)">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+        <line x1="16" y1="2" x2="16" y2="6"/>
+        <line x1="8" y1="2" x2="8" y2="6"/>
+        <line x1="3" y1="10" x2="21" y2="10"/>
+      </svg>
+      รอบการเปลี่ยน
+    </button>
+  </div>
+
+  <!-- PAGE 1: ALERTS -->
+  <div id="page-alerts" class="page active">
+    <div class="summary-strip">
+      <div class="sum-card card-urgent">
+        <div class="val danger" id="cnt-urgent">–</div>
+        <div class="lbl">เกินกำหนด</div>
+      </div>
+      <div class="sum-card card-warn">
+        <div class="val warn" id="cnt-warn">–</div>
+        <div class="lbl">ควรเปลี่ยน</div>
+      </div>
+      <div class="sum-card card-ok">
+        <div class="val ok" id="cnt-ok">–</div>
+        <div class="lbl">ปกติ</div>
+      </div>
     </div>
-    <div class="sum-card">
-      <div class="val ok" id="cnt-ok">–</div>
-      <div class="lbl">ปกติ</div>
+
+    <div id="alert-list">
+      <div class="loading-row">
+        <div class="spinner"></div>
+        <div style="margin-top: 12px;">กำลังโหลด...</div>
+      </div>
     </div>
   </div>
 
-  <div id="alert-list">
-    <div class="loading-row">กำลังโหลด...</div>
+  <!-- PAGE 2: HISTORY -->
+  <div id="page-history" class="page">
+    <div class="filter-row" id="chip-row">
+      <button class="chip active" onclick="filterChip('all', this)">ทั้งหมด</button>
+      <button class="chip" onclick="filterChip('PP', this)">PP</button>
+      <button class="chip" onclick="filterChip('UDF', this)">UDF</button>
+      <button class="chip" onclick="filterChip('CTO', this)">CTO</button>
+      <button class="chip" onclick="filterChip('UF', this)">UF</button>
+      <button class="chip" onclick="filterChip('T33', this)">T33</button>
+    </div>
+    <div id="history-list">
+      <div class="loading-row">
+        <div class="spinner"></div>
+        <div style="margin-top: 12px;">กำลังโหลด...</div>
+      </div>
+    </div>
   </div>
-</div>
 
-<!-- PAGE 2: HISTORY -->
-<div id="page-history" class="page">
-  <div class="filter-row" id="chip-row">
-    <button class="chip active" onclick="filterChip('all', this)">ทั้งหมด</button>
-    <button class="chip" onclick="filterChip('PP', this)">PP</button>
-    <button class="chip" onclick="filterChip('UDF', this)">UDF</button>
-    <button class="chip" onclick="filterChip('CTO', this)">CTO</button>
-    <button class="chip" onclick="filterChip('UF', this)">UF</button>
-    <button class="chip" onclick="filterChip('T33', this)">T33</button>
+  <div class="sync-bar">
+    <div class="sync-status" id="sync-info">รอการเชื่อมต่อ</div>
+    <button class="sync-btn" id="sync-btn" onclick="syncToSheet()">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+        <polyline points="17 21 17 13 7 13 7 21"/>
+        <polyline points="7 3 7 8 15 8"/>
+      </svg>
+      <span>บันทึก</span>
+    </button>
   </div>
-  <div id="history-list">
-    <div class="loading-row">กำลังโหลด...</div>
-  </div>
-</div>
-
-<div class="sync-bar">
-  <div class="sync-status" id="sync-info">รอการเชื่อมต่อ</div>
-  <button class="sync-btn" id="sync-btn" onclick="syncToSheet()">บันทึก</button>
 </div>
 
 <div class="toast" id="toast"></div>
 
 <script>
-
-
 const FILTERS = [
   { code: 'PP', name: 'Sediment', minM: 3, maxM: 6 },
   { code: 'UDF', name: 'Pre-Activated Carbon', minM: 6, maxM: 9 },
@@ -406,26 +936,94 @@ function renderAlerts() {
   ];
 
   let html = '';
+  const now = new Date();
+  const currentMk = monthKey(now.getFullYear(), now.getMonth() + 1);
+
   groups.forEach(g => {
     if (g.items.length === 0) return;
-    html += `<div class="section-label">${g.label}</div>`;
+    html += `
+      <div class="section-label">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          ${g.key === 'urgent' 
+            ? '<circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>' 
+            : g.key === 'warning' 
+              ? '<path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>'
+              : '<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>'}
+        </svg>
+        <span>${g.label}</span>
+      </div>
+    `;
+
     g.items.forEach(a => {
       const dotClass = a.status === 'urgent' ? 'dot-danger' : a.status === 'warning' ? 'dot-warn' : 'dot-ok';
       const badgeClass = a.status === 'urgent' ? 'badge-danger' : a.status === 'warning' ? 'badge-warn' : 'badge-ok';
       const cardClass = a.status === 'urgent' ? 'urgent' : a.status === 'warning' ? 'warning' : 'good';
+      
       const lastDate = a.neverChanged
         ? `เริ่มนับ 9 พ.ค. 2569`
         : `เปลี่ยนล่าสุด ${monthLabel(a.lastChangedMonth.getFullYear(), a.lastChangedMonth.getMonth()+1)}`;
 
-      html += `<div class="alert-card ${cardClass}">
-        <div class="status-dot ${dotClass}"></div>
-        <div class="alert-info">
-          <div class="alert-name">${a.name}</div>
-          <div class="alert-code">${a.code} · ${a.minM}–${a.maxM} เดือน</div>
-          <div class="alert-date">${lastDate} · ${a.dueText}</div>
+      const pct = Math.min(100, Math.round((a.monthsElapsed / a.maxM) * 100));
+      let barColor = 'var(--ok)';
+      if (a.status === 'urgent') barColor = 'var(--danger)';
+      else if (a.status === 'warning') barColor = 'var(--warn)';
+
+      // Check if already replaced this month
+      const targetId = `${a.code}_${currentMk}`;
+      const isReplacedThisMonth = pendingChanges.hasOwnProperty(targetId) 
+        ? pendingChanges[targetId] 
+        : (records.find(r => r.id === targetId)?.changed || false);
+
+      let actionButtonHtml = '';
+      if (isReplacedThisMonth) {
+        actionButtonHtml = `
+          <div class="quick-status-success">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="20 6 9 17 4 12"/>
+            </svg>
+            <span>เปลี่ยนแล้วในเดือนนี้</span>
+          </div>
+        `;
+      } else {
+        actionButtonHtml = `
+          <button class="quick-action-btn" onclick="quickReplaceFilter('${a.code}')">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/>
+            </svg>
+            <span>เปลี่ยนแล้ว</span>
+          </button>
+        `;
+      }
+
+      html += `
+        <div class="alert-card ${cardClass}">
+          <div class="alert-card-top">
+            <div class="alert-badge-group">
+              <span class="status-indicator-dot ${dotClass}"></span>
+              <div class="alert-title-info">
+                <div class="alert-name">${a.name}</div>
+                <div class="alert-code">${a.code} · อายุการใช้งานแนะนำ ${a.minM}–${a.maxM} เดือน</div>
+              </div>
+            </div>
+            <div class="badge ${badgeClass}">${a.statusText}</div>
+          </div>
+          
+          <div class="alert-progress-section">
+            <div class="progress-bar-container">
+              <div class="progress-bar-fill" style="width: ${pct}%; background: ${barColor};"></div>
+            </div>
+            <div class="progress-bar-label">
+              <span>ใช้งานไป ${a.monthsElapsed} เดือน</span>
+              <span style="font-weight: 600; color: ${barColor}">${pct}%</span>
+            </div>
+          </div>
+          
+          <div class="alert-card-bottom">
+            <div class="alert-date-desc">${lastDate}</div>
+            ${actionButtonHtml}
+          </div>
         </div>
-        <div class="badge ${badgeClass}">${a.statusText}</div>
-      </div>`;
+      `;
     });
   });
 
@@ -433,9 +1031,16 @@ function renderAlerts() {
 }
 
 function renderHistory() {
-  const months = generateMonths().reverse(); // newest first
+  const allMonths = generateMonths();
   const now = new Date();
   const currentMonthKey = monthKey(now.getFullYear(), now.getMonth() + 1);
+
+  // เรียงปัจจุบันไปอนาคต (Present -> Future)
+  const futureOrPresent = allMonths.filter(m => monthKey(m.year, m.month) >= currentMonthKey);
+  // อดีต (Past) เอาไว้ท้ายสุด เรียงจากใกล้ปัจจุบันที่สุดลงไป
+  const past = allMonths.filter(m => monthKey(m.year, m.month) < currentMonthKey).reverse(); 
+
+  const months = [...futureOrPresent, ...past];
 
   let html = '';
   months.forEach(({year, month}) => {
@@ -449,32 +1054,46 @@ function renderHistory() {
       return { id, code: f.code, name: f.name, pending, changedDate: rec.changedDate };
     });
 
-    const isPast = mk < currentMonthKey;
     const isCurrent = mk === currentMonthKey;
-    const monthBadge = isCurrent ? ' · <span style="color:var(--accent);font-size:10px;font-weight:600;">เดือนนี้</span>' : '';
+    const monthBadge = isCurrent ? '<span class="badge-this-month">เดือนนี้</span>' : '';
+    const cardClass = isCurrent ? 'history-card current-month-card' : 'history-card';
 
-    html += `<div class="history-card" id="hcard-${mk}">
+    html += `<div class="${cardClass}" id="hcard-${mk}">
       <div class="hcard-header">
         <div class="hcard-month">${monthLabel(year, month)}${monthBadge}</div>
-        <div style="font-size:11px;color:var(--text-hint);">${items.filter(i=>i.pending).length}/${items.length}</div>
+        <div class="hcard-counter">${items.filter(i=>i.pending).length}/${items.length}</div>
       </div>
       <div class="hcard-body">`;
 
     items.forEach(item => {
       const checkedClass = item.pending ? 'checked' : '';
       const nameStyle = item.pending ? 'text-decoration:line-through;color:var(--text-muted);' : '';
-      const dateStr = item.changedDate ? `<div class="fri-date">${item.changedDate}</div>` : '';
+      
+      let dateHtml = '';
+      if (item.changedDate) {
+        dateHtml = `
+          <div class="fri-date">
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+              <line x1="16" y1="2" x2="16" y2="6"/>
+              <line x1="8" y1="2" x2="8" y2="6"/>
+              <line x1="3" y1="10" x2="21" y2="10"/>
+            </svg>
+            <span>เปลี่ยนเมื่อ ${item.changedDate}</span>
+          </div>
+        `;
+      }
 
       html += `<div class="filter-row-item">
         <div class="custom-check ${checkedClass}" onclick="toggleCheck('${item.id}', '${mk}', this)">
           <svg class="tick" viewBox="0 0 10 8" fill="none">
-            <path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
         </div>
         <div class="fri-info">
           <div class="fri-name" style="${nameStyle}">${item.name}</div>
           <div class="fri-code">${item.code}</div>
-          ${dateStr}
+          ${dateHtml}
         </div>
       </div>`;
     });
@@ -483,6 +1102,21 @@ function renderHistory() {
   });
 
   document.getElementById('history-list').innerHTML = html || '<div class="empty-state">ไม่มีข้อมูล</div>';
+}
+
+function quickReplaceFilter(code) {
+  const now = new Date();
+  const mk = monthKey(now.getFullYear(), now.getMonth() + 1);
+  const id = `${code}_${mk}`;
+  
+  pendingChanges[id] = true;
+  
+  applyPendingToRecords();
+  updateSyncInfo();
+  renderAlerts();
+  renderHistory();
+  
+  showToast(`บันทึกการเปลี่ยนไส้กรอง ${code} ในเดือนนี้แล้ว ✓`);
 }
 
 function toggleCheck(id, mk, el) {
@@ -494,8 +1128,10 @@ function toggleCheck(id, mk, el) {
 
   // Update line-through on name
   const nameEl = el.closest('.filter-row-item').querySelector('.fri-name');
-  nameEl.style.textDecoration = newVal ? 'line-through' : '';
-  nameEl.style.color = newVal ? 'var(--text-muted)' : '';
+  if (nameEl) {
+    nameEl.style.textDecoration = newVal ? 'line-through' : '';
+    nameEl.style.color = newVal ? 'var(--text-muted)' : '';
+  }
 
   pendingChanges[id] = newVal;
 
@@ -503,7 +1139,10 @@ function toggleCheck(id, mk, el) {
   const hcard = el.closest('.history-card');
   const checks = hcard.querySelectorAll('.custom-check.checked');
   const total = hcard.querySelectorAll('.custom-check');
-  hcard.querySelector('.hcard-header div:last-child').textContent = `${checks.length}/${total.length}`;
+  const counter = hcard.querySelector('.hcard-counter');
+  if (counter) {
+    counter.textContent = `${checks.length}/${total.length}`;
+  }
 
   updateSyncInfo();
 
@@ -538,16 +1177,19 @@ function updateSyncInfo() {
   const btn = document.getElementById('sync-btn');
   if (cnt > 0) {
     info.innerHTML = `มีการเปลี่ยนแปลง <span>${cnt} รายการ</span>`;
-    btn.disabled = false;
+    btn.classList.add('has-changes');
   } else {
     info.innerHTML = `ข้อมูลอัปเดตแล้ว`;
-    btn.disabled = false;
+    btn.classList.remove('has-changes');
   }
 }
 
 // ── อ่านข้อมูลจาก Apps Script (GET) ─────────────────
 async function loadFromSheet() {
-  document.getElementById('lastSync').textContent = 'กำลังโหลด...';
+  document.getElementById('lastSync').innerHTML = `
+    <div class="spinner" style="width: 10px; height: 10px; border-width: 1.5px; display: inline-block; vertical-align: middle; margin-right: 4px;"></div>
+    กำลังโหลดข้อมูล...
+  `;
   try {
     const res  = await fetch(SCRIPT_URL, { method: 'GET' });
     const json = await res.json();
@@ -563,10 +1205,11 @@ async function loadFromSheet() {
     }));
 
     const now = new Date();
-    document.getElementById('lastSync').textContent =
-      `อัปเดต ${now.getHours()}:${String(now.getMinutes()).padStart(2,'0')} น.`;
+    document.getElementById('lastSync').innerHTML =
+      `<span class="sync-badge-active"></span> อัปเดต ${now.getHours()}:${String(now.getMinutes()).padStart(2,'0')} น.`;
   } catch(e) {
-    document.getElementById('lastSync').textContent = 'โหลดไม่สำเร็จ — ' + e.message;
+    document.getElementById('lastSync').innerHTML = 
+      `<span class="sync-badge-active" style="background:var(--danger)"></span> โหลดไม่สำเร็จ — ${e.message}`;
   }
   updateSyncInfo();
   renderAlerts();
@@ -577,7 +1220,10 @@ async function loadFromSheet() {
 async function syncToSheet() {
   const btn = document.getElementById('sync-btn');
   btn.disabled = true;
-  btn.textContent = 'กำลังบันทึก...';
+  btn.innerHTML = `
+    <div class="spinner" style="width: 14px; height: 14px; border-width: 2px; display: inline-block; vertical-align: middle; margin-right: 6px; border-top-color: #ffffff;"></div>
+    <span>กำลังบันทึก...</span>
+  `;
 
   applyPendingToRecords();
 
@@ -603,14 +1249,22 @@ async function syncToSheet() {
     pendingChanges = {};
     showToast('บันทึกสำเร็จ ✓');
     const now = new Date();
-    document.getElementById('lastSync').textContent =
-      `อัปเดต ${now.getHours()}:${String(now.getMinutes()).padStart(2,'0')} น.`;
+    document.getElementById('lastSync').innerHTML =
+      `<span class="sync-badge-active"></span> อัปเดต ${now.getHours()}:${String(now.getMinutes()).padStart(2,'0')} น.`;
   } catch(e) {
     showToast('บันทึกไม่สำเร็จ: ' + e.message);
   }
 
   btn.disabled = false;
-  btn.textContent = 'บันทึก';
+  btn.innerHTML = `
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+      <polyline points="17 21 17 13 7 13 7 21"/>
+      <polyline points="7 3 7 8 15 8"/>
+    </svg>
+    <span>บันทึก</span>
+  `;
+  btn.classList.remove('has-changes');
   updateSyncInfo();
   renderAlerts();
   renderHistory();
@@ -634,9 +1288,14 @@ function filterChip(code, el) {
 
 function showToast(msg) {
   const t = document.getElementById('toast');
-  t.textContent = msg;
+  t.innerHTML = `
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="color:var(--ok);">
+      <polyline points="20 6 9 17 4 12"/>
+    </svg>
+    <span>${msg}</span>
+  `;
   t.classList.add('show');
-  setTimeout(() => t.classList.remove('show'), 2500);
+  setTimeout(() => t.classList.remove('show'), 3000);
 }
 
 // Init
