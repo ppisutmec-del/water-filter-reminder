@@ -871,6 +871,143 @@
     background: var(--border-strong);
     border-radius: 3px;
   }
+
+  /* === PAGE 3: SETTINGS === */
+  .settings-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-bottom: 20px;
+    box-shadow: var(--shadow-sm);
+  }
+  .settings-title {
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 16px;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .form-group {
+    margin-bottom: 16px;
+  }
+  .form-group label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+  }
+  .form-input {
+    width: 100%;
+    height: 46px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-strong);
+    background: var(--bg-card);
+    color: var(--text);
+    padding: 0 14px;
+    font-family: inherit;
+    font-size: 16px;
+    transition: var(--transition);
+  }
+  .form-input:focus {
+    outline: none;
+    border-color: var(--primary-start);
+    box-shadow: 0 0 0 3px rgba(6, 182, 212, 0.15);
+  }
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .btn-submit {
+    width: 100%;
+    height: 46px;
+    border-radius: var(--radius-sm);
+    background: linear-gradient(135deg, var(--primary-start), var(--primary-end));
+    color: #ffffff;
+    border: none;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.15);
+  }
+  .btn-submit:active {
+    transform: scale(0.97);
+  }
+  
+  .filter-list-container {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .filter-item-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 16px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    transition: var(--transition);
+  }
+  body.dark-mode .filter-item-card {
+    background: rgba(255, 255, 255, 0.02);
+  }
+  .filter-item-left {
+    min-width: 0;
+  }
+  .filter-item-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .filter-item-code-badge {
+    font-size: 10px;
+    font-weight: 700;
+    background: var(--border-strong);
+    color: var(--text-muted);
+    padding: 2px 6px;
+    border-radius: 6px;
+    font-family: 'DM Mono', monospace;
+  }
+  .filter-item-desc {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+  .btn-delete {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: none;
+    background: var(--danger-light);
+    color: var(--danger);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: var(--transition);
+    flex-shrink: 0;
+  }
+  .btn-delete:hover {
+    background: var(--danger);
+    color: #ffffff;
+  }
+  .btn-delete:active {
+    transform: scale(0.9);
+  }
 </style>
 </head>
 <body>
@@ -957,17 +1094,69 @@
   <!-- PAGE 2: HISTORY -->
   <div id="page-history" class="page">
     <div class="filter-row" id="chip-row">
-      <button class="chip active" onclick="filterChip('all', this)">ทั้งหมด</button>
-      <button class="chip" onclick="filterChip('PP', this)">PP</button>
-      <button class="chip" onclick="filterChip('UDF', this)">UDF</button>
-      <button class="chip" onclick="filterChip('CTO', this)">CTO</button>
-      <button class="chip" onclick="filterChip('UF', this)">UF</button>
-      <button class="chip" onclick="filterChip('T33', this)">T33</button>
+      <!-- Rendered dynamically -->
     </div>
     <div id="history-list">
       <div class="loading-row">
         <div class="spinner"></div>
         <div style="margin-top: 12px;">กำลังโหลด...</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAGE 3: SETTINGS -->
+  <div id="page-settings" class="page">
+    <div class="settings-card">
+      <div class="settings-title">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"></circle>
+          <line x1="12" y1="8" x2="12" y2="16"></line>
+          <line x1="8" y1="12" x2="16" y2="12"></line>
+        </svg>
+        <span>เพิ่มตัวกรองใหม่</span>
+      </div>
+      
+      <form id="add-filter-form" onsubmit="submitNewFilter(event)">
+        <div class="form-group">
+          <label for="filter-code">รหัสตัวกรอง (ตัวย่อภาษาอังกฤษตัวใหญ่ เช่น RO)</label>
+          <input type="text" id="filter-code" class="form-input" placeholder="เช่น RO, PP, CTO" required>
+        </div>
+        <div class="form-group">
+          <label for="filter-name">ชื่อตัวกรอง</label>
+          <input type="text" id="filter-name" class="form-input" placeholder="เช่น Sediment, Pre-Carbon" required>
+        </div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="filter-min">อายุใช้งานต่ำสุด (เดือน)</label>
+            <input type="number" id="filter-min" class="form-input" min="1" max="60" placeholder="เช่น 3" required>
+          </div>
+          <div class="form-group">
+            <label for="filter-max">อายุใช้งานสูงสุด (เดือน)</label>
+            <input type="number" id="filter-max" class="form-input" min="1" max="60" placeholder="เช่น 6" required>
+          </div>
+        </div>
+        <button type="submit" class="btn-submit">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+          <span>เพิ่มชนิดตัวกรอง</span>
+        </button>
+      </form>
+    </div>
+
+    <div class="settings-card">
+      <div class="settings-title">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+          <line x1="9" y1="9" x2="15" y2="9"></line>
+          <line x1="9" y1="13" x2="15" y2="13"></line>
+          <line x1="9" y1="17" x2="15" y2="17"></line>
+        </svg>
+        <span>รายการตัวกรองทั้งหมด</span>
+      </div>
+      <div class="filter-list-container" id="settings-filter-list">
+        <!-- Rendered dynamically in Javascript -->
       </div>
     </div>
   </div>
@@ -1001,19 +1190,47 @@
       </svg>
       รอบการเปลี่ยน
     </button>
+    <button class="nav-item" onclick="showPage('settings', this)">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="3"></circle>
+        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+      </svg>
+      ตั้งค่า
+    </button>
   </div>
 </div>
 
 <div class="toast" id="toast"></div>
 
 <script>
-const FILTERS = [
+const DEFAULT_FILTERS = [
   { code: 'PP', name: 'Sediment', minM: 3, maxM: 6 },
   { code: 'UDF', name: 'Pre-Activated Carbon', minM: 6, maxM: 9 },
   { code: 'CTO', name: 'Activated Carbon Block', minM: 6, maxM: 9 },
   { code: 'UF', name: 'Ultra Filtration Membrane', minM: 9, maxM: 12 },
   { code: 'T33', name: 'Post-Activated Carbon', minM: 9, maxM: 12 },
 ];
+
+let FILTERS = [];
+
+function loadFiltersState() {
+  const saved = localStorage.getItem('water_filters');
+  if (saved) {
+    try {
+      FILTERS = JSON.parse(saved);
+    } catch (e) {
+      FILTERS = [...DEFAULT_FILTERS];
+    }
+  } else {
+    FILTERS = [...DEFAULT_FILTERS];
+  }
+}
+
+function saveFiltersState() {
+  localStorage.setItem('water_filters', JSON.stringify(FILTERS));
+}
+
+loadFiltersState();
 
 // ── Config ───────────────────────────────────────────
 const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzh5t6RWDXUoym7X3ZCVYeiYEpdw-EQlCgS1oEs2YNVU-099czDr4Q1K_vafH8PHOpz/exec';
@@ -1216,7 +1433,19 @@ function renderAlerts() {
   document.getElementById('alert-list').innerHTML = html || '<div class="empty-state">ไม่มีข้อมูล</div>';
 }
 
+function renderFilterChips() {
+  const row = document.getElementById('chip-row');
+  if (!row) return;
+  
+  let html = `<button class="chip ${currentFilter === 'all' ? 'active' : ''}" onclick="filterChip('all', this)">ทั้งหมด</button>`;
+  FILTERS.forEach(f => {
+    html += `<button class="chip ${currentFilter === f.code ? 'active' : ''}" onclick="filterChip('${f.code}', this)">${f.code}</button>`;
+  });
+  row.innerHTML = html;
+}
+
 function renderHistory() {
+  renderFilterChips();
   const allMonths = generateMonths();
   const now = new Date();
   const currentMonthKey = monthKey(now.getFullYear(), now.getMonth() + 1);
@@ -1460,6 +1689,93 @@ async function syncToSheet() {
   renderHistory();
 }
 
+function renderSettings() {
+  const container = document.getElementById('settings-filter-list');
+  if (!container) return;
+  
+  let html = '';
+  FILTERS.forEach(f => {
+    html += `
+      <div class="filter-item-card">
+        <div class="filter-item-left">
+          <div class="filter-item-title">
+            <span>${f.name}</span>
+            <span class="filter-item-code-badge">${f.code}</span>
+          </div>
+          <div class="filter-item-desc">อายุการใช้งานแนะนำ ${f.minM}–${f.maxM} เดือน</div>
+        </div>
+        <button class="btn-delete" onclick="deleteFilter('${f.code}')" aria-label="Delete Filter ${f.code}">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="3 6 5 6 21 6"></polyline>
+            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+          </svg>
+        </button>
+      </div>
+    `;
+  });
+  container.innerHTML = html || '<div class="empty-state">ไม่มีตัวกรองในระบบ</div>';
+}
+
+function submitNewFilter(event) {
+  event.preventDefault();
+  const codeInput = document.getElementById('filter-code');
+  const nameInput = document.getElementById('filter-name');
+  const minInput = document.getElementById('filter-min');
+  const maxInput = document.getElementById('filter-max');
+  
+  if (!codeInput || !nameInput || !minInput || !maxInput) return;
+  
+  const code = codeInput.value.trim().toUpperCase();
+  const name = nameInput.value.trim();
+  const minM = parseInt(minInput.value);
+  const maxM = parseInt(maxInput.value);
+  
+  if (!code || !name || isNaN(minM) || isNaN(maxM)) {
+    showToast('กรุณากรอกข้อมูลให้ครบถ้วน');
+    return;
+  }
+  
+  if (FILTERS.some(f => f.code === code)) {
+    showToast(`รหัสตัวกรอง ${code} มีอยู่แล้วในระบบ`);
+    return;
+  }
+  
+  if (minM > maxM) {
+    showToast('อายุใช้งานต่ำสุดต้องไม่มากกว่าอายุใช้งานสูงสุด');
+    return;
+  }
+  
+  FILTERS.push({ code, name, minM, maxM });
+  saveFiltersState();
+  
+  document.getElementById('add-filter-form').reset();
+  
+  renderSettings();
+  renderAlerts();
+  renderHistory();
+  
+  showToast(`เพิ่มตัวกรอง ${code} สำเร็จ ✓`);
+}
+
+function deleteFilter(code) {
+  if (!confirm(`คุณต้องการลบตัวกรอง ${code} ใช่หรือไม่?\nข้อมูลการเปลี่ยนสำหรับตัวกรองนี้จะไม่ถูกคำนวณต่อ`)) {
+    return;
+  }
+  
+  FILTERS = FILTERS.filter(f => f.code !== code);
+  saveFiltersState();
+  
+  if (currentFilter === code) {
+    currentFilter = 'all';
+  }
+  
+  renderSettings();
+  renderAlerts();
+  renderHistory();
+  
+  showToast(`ลบตัวกรอง ${code} สำเร็จ ✓`);
+}
+
 function showPage(name, btn) {
   document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
   document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
@@ -1468,6 +1784,7 @@ function showPage(name, btn) {
   window.scrollTo({ top: 0, behavior: 'smooth' });
   if (name === 'alerts') renderAlerts();
   if (name === 'history') renderHistory();
+  if (name === 'settings') renderSettings();
 }
 
 function initTheme() {
